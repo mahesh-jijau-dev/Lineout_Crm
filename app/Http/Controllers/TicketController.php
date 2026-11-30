@@ -23,6 +23,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 
@@ -75,7 +76,7 @@ class TicketController extends \App\Http\Controllers\Controller
         $query->orderBy('created_at', 'desc');
 
         $tickets = $query->paginate(15);
-
+        // dd($tickets);
         return view('tickets.index', compact('tickets'));
     }
 
@@ -212,15 +213,25 @@ class TicketController extends \App\Http\Controllers\Controller
 
     public function edit(Ticket $ticket): View
     {
-        $leads = Lead::where('status', 'finalized')->get();
-        $employees = User::where('role', 'employee')->where('status', 'active')->get();
+        $employees = User::where('role', 'employee')
+            ->where('status', 'active')
+            ->where('branch_id', $ticket->lead->branch_id)
+            ->get();
 
-        return view('tickets.edit', compact('ticket', 'leads', 'employees'));
+        return view('tickets.edit', compact('ticket', 'employees'));
     }
 
     public function update(Request $request, Ticket $ticket): RedirectResponse
     {
         $validated = $request->validate([
+            'assigned_employee_id' => [
+                'required',
+                Rule::exists('users', 'id')->where(function ($query) use ($ticket) {
+                    $query->where('role', 'employee')
+                        ->where('status', 'active')
+                        ->where('branch_id', $ticket->lead->branch_id);
+                }),
+            ],
             'survey_location' => 'required',
             'survey_date' => 'required|date',
             'remarks' => 'nullable',
@@ -231,6 +242,7 @@ class TicketController extends \App\Http\Controllers\Controller
 
         $oldStatus = $ticket->status;
         $oldSurveyDate = $ticket->survey_date;
+        $oldAssignedEmployeeId = $ticket->assigned_employee_id;
 
         // Only allow collection_amount changes by Super Admin or Branch Admin
         if (isset($validated['collection_amount'])) {
@@ -281,6 +293,24 @@ class TicketController extends \App\Http\Controllers\Controller
         }
 
         ActivityLogService::logUpdated($ticket, $changes);
+
+        if ((int) $oldAssignedEmployeeId !== (int) $validated['assigned_employee_id']) {
+            Confirmation::where('lead_id', $ticket->lead_id)
+                ->where('status', 'pending')
+                ->where('notes', 'like', '%Ticket: ' . $ticket->ticket_number . '%')
+                ->update(['assigned_employee_id' => $validated['assigned_employee_id']]);
+
+            $assignedEmployee = User::findOrFail($validated['assigned_employee_id']);
+            NotificationService::notify(
+                $assignedEmployee,
+                'ticket_assigned',
+                'Ticket Assigned to You',
+                'You have been assigned ticket ' . $ticket->ticket_number,
+                'Ticket',
+                $ticket->id,
+                route('tickets.show', $ticket)
+            );
+        }
 
         return redirect()->route('tickets.show', $ticket)->with('success', 'Ticket updated successfully.');
     }

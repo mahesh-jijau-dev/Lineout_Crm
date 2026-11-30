@@ -411,7 +411,7 @@
                         @endif
 
                         {{-- Assigned Employee --}}
-                        <div class="space-y-1.5">
+                        {{-- <div class="space-y-1.5">
                             <label class="block text-sm font-semibold text-slate-700">Assigned Employee</label>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -438,7 +438,7 @@
                                     </svg>
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
 
                         {{-- Notes --}}
                         <div class="sm:col-span-2 space-y-1.5">

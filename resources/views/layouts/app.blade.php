@@ -206,7 +206,7 @@
             @endauth
 
             <!-- Page Content -->
-            <main class="flex-1 p-2 md:p-6  @auth bg-slate-50 @endauth">
+            <main class="flex-1 p-2 md:p-6 pb-24 md:pb-6 @auth bg-slate-50 @endauth">
                 @if ($errors->any())
                     <div
                         class="mb-6 p-4 bg-danger-50 border border-danger-200 rounded-xl text-danger-800 flex items-center justify-between">
@@ -268,6 +268,170 @@
                 @yield('content')
             </main>
         </div>
+
+        {{-- ==================================================================
+             FIXED BOTTOM NAVIGATION BAR (mobile only, like YouTube / Instagram)
+             Only visible when logged in, hidden from md breakpoint upward
+             (desktop already has the sidebar). Route names verified against
+             routes/web.php.
+        =================================================================== --}}
+        @auth
+            <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-900 border-t border-slate-800 pb-[env(safe-area-inset-bottom)]">
+                <div class="grid grid-cols-6">
+
+                    <!-- Home / Dashboard: same for every role -->
+                    <a href="{{ route('dashboard') }}"
+                       class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('dashboard') ? 'text-primary-400' : 'text-slate-400' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M3 12l2-3m0 0l7-4 7 4M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9m-9 16l9-5V7L9 2"></path>
+                        </svg>
+                        <span class="text-[10px] leading-none {{ request()->routeIs('dashboard') ? 'font-medium' : '' }}">Home</span>
+                    </a>
+
+                    @if (auth()->user()->isSuperAdmin())
+                        {{-- ===================== SUPER ADMIN ===================== --}}
+
+                        <!-- Leads: create new lead -->
+                        <a href="{{ route('leads.create') }}"
+                           class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('leads.create') ? 'text-primary-400' : 'text-slate-400' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M17 20h5v-2a3 3 0 00-5.856-1.487M15 6a3 3 0 11-6 0 3 3 0 016 0zM16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                            <span class="text-[10px] leading-none {{ request()->routeIs('leads.create') ? 'font-medium' : '' }}">Lead</span>
+                        </a>
+
+                        <!-- Tickets: create new ticket -->
+                        <a href="{{ route('tickets.create') }}"
+                           class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('tickets.create') ? 'text-primary-400' : 'text-slate-400' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012-2M9 5a2 2 0 002-2h2a2 2 0 012 2"></path>
+                            </svg>
+                            <span class="text-[10px] leading-none {{ request()->routeIs('tickets.create') ? 'font-medium' : '' }}">Ticket</span>
+                        </a>
+
+                        <!-- Confirmations -->
+                        <a href="{{ route('confirmations.index') }}"
+                           class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('confirmations.*') ? 'text-primary-400' : 'text-slate-400' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12l2 2 4-4m7 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-[10px] leading-none {{ request()->routeIs('confirmations.*') ? 'font-medium' : '' }}">Confirm</span>
+                        </a>
+
+                        <!-- Branches -->
+                        <a href="{{ route('branches.index') }}"
+                           class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('branches.*') ? 'text-primary-400' : 'text-slate-400' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <span class="text-[10px] leading-none {{ request()->routeIs('branches.*') ? 'font-medium' : '' }}">Branch</span>
+                        </a>
+
+                    @elseif (auth()->user()->isBranchAdmin())
+                        {{-- ===================== BRANCH ADMIN ===================== --}}
+
+                        <!-- Leads -->
+                        <a href="{{ route('leads.index') }}"
+                           class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('leads.*') ? 'text-primary-400' : 'text-slate-400' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M17 20h5v-2a3 3 0 00-5.856-1.487M15 6a3 3 0 11-6 0 3 3 0 016 0zM16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                            <span class="text-[10px] leading-none {{ request()->routeIs('leads.*') ? 'font-medium' : '' }}">Leads</span>
+                        </a>
+
+                        <!-- Tickets -->
+                        <a href="{{ route('tickets.index') }}"
+                           class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('tickets.*') ? 'text-primary-400' : 'text-slate-400' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012-2M9 5a2 2 0 002-2h2a2 2 0 012 2"></path>
+                            </svg>
+                            <span class="text-[10px] leading-none {{ request()->routeIs('tickets.*') ? 'font-medium' : '' }}">Tickets</span>
+                        </a>
+
+                        <!-- Confirmations -->
+                        <a href="{{ route('confirmations.index') }}"
+                           class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('confirmations.*') ? 'text-primary-400' : 'text-slate-400' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 12l2 2 4-4m7 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-[10px] leading-none {{ request()->routeIs('confirmations.*') ? 'font-medium' : '' }}">Confirm</span>
+                        </a>
+
+                        <!-- Team (Employees) -->
+                        <a href="{{ route('employees.index') }}"
+                           class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('employees.*') ? 'text-primary-400' : 'text-slate-400' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 4.354a4 4 0 110 5.292M15 21H3v-2a6 6 0 0112 0v2zm0 0h6v-2a6 6 0 00-9-5.656v5.656z"></path>
+                            </svg>
+                            <span class="text-[10px] leading-none {{ request()->routeIs('employees.*') ? 'font-medium' : '' }}">Team</span>
+                        </a>
+
+                    @else
+                        {{-- ===================== EMPLOYEE ===================== --}}
+
+                        <!-- My Tickets -->
+                        <a href="{{ route('tickets.index') }}"
+                           class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('tickets.*') ? 'text-primary-400' : 'text-slate-400' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012-2M9 5a2 2 0 002-2h2a2 2 0 012 2"></path>
+                            </svg>
+                            <span class="text-[10px] leading-none {{ request()->routeIs('tickets.*') ? 'font-medium' : '' }}">My Tickets</span>
+                        </a>
+
+                        <!-- Attendance -->
+                        <a href="{{ route('attendance.dashboard') }}"
+                           class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('attendance.*') || request()->routeIs('attendances.*') ? 'text-primary-400' : 'text-slate-400' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            <span class="text-[10px] leading-none {{ request()->routeIs('attendance.*') || request()->routeIs('attendances.*') ? 'font-medium' : '' }}">Attend</span>
+                        </a>
+
+                        <!-- My Expenses -->
+                        <a href="{{ route('expenses.index') }}"
+                           class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('expenses.*') ? 'text-primary-400' : 'text-slate-400' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-[10px] leading-none {{ request()->routeIs('expenses.*') ? 'font-medium' : '' }}">Expenses</span>
+                        </a>
+
+                        <!-- My Tasks -->
+                        <a href="{{ route('tasks.index') }}"
+                           class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('tasks.*') ? 'text-primary-400' : 'text-slate-400' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>
+                            </svg>
+                            <span class="text-[10px] leading-none {{ request()->routeIs('tasks.*') ? 'font-medium' : '' }}">Tasks</span>
+                        </a>
+                    @endif
+
+                    <!-- Profile: same for every role -->
+                    <a href="{{ route('profile') }}"
+                       class="flex flex-col items-center justify-center gap-0.5 py-2.5 {{ request()->routeIs('profile') ? 'text-primary-400' : 'text-slate-400' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        <span class="text-[10px] leading-none {{ request()->routeIs('profile') ? 'font-medium' : '' }}">Profile</span>
+                    </a>
+
+                </div>
+            </nav>
+        @endauth
     </div>
 
     <script>
@@ -371,7 +535,7 @@
                         listEl.innerHTML = data.notifications.map(n => {
                             const actionUrl = n.action_url ? n.action_url : 'javascript:void(0)';
                             return `
-                                <a href="${actionUrl}" onclick="markNotificationRead(${n.id})" class="block p-4 border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                                <a href="${actionUrl}" onclick="markNotificationRead(${n.id})" class="block p-4 border-b border-slate   -100 hover:bg-slate-50 transition-colors">
                                     <div class="flex items-start justify-between gap-3">
                                         <div class="flex-1">
                                             <h4 class="font-semibold text-sm text-slate-900">${n.title}</h4>
